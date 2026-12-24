@@ -1,0 +1,22 @@
+{
+  "scores": {
+    "lhs": {
+      "feasible": 20,
+      "gate": true,
+      "hypervolume": 0.6059813749464712,
+      "rank": 0.9984962406015038,
+      "worst_over_km": 0.3825719120626587,
+      "mean_over_km": -0.739911564307765
+    },
+    "nsga2": {
+      "feasible": 20,
+      "gate": true,
+      "hypervolume": 0.6375469678172427,
+      "rank": 1.0,
+      "worst_over_km": 2.876188620622287,
+      "mean_over_km": 1.634732666376221
+    }
+  },
+  "seconds": 7.9088979000007384,
+  "calls": 120
+}

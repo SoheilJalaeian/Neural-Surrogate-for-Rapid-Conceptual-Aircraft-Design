@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Lab · Instant preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#152f42;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1340px;margin:auto;display:grid;grid-template-columns:295px 1fr;gap:4%;padding:30px}
+aside,article,.cell{background:white;border:1px solid #dce5ec;border-radius:14px;padding:20px}
+h1{font-size:36px;margin:6px 0;letter-spacing:-1.4px}h2{font-size:20px;margin:0 0 12px}small,.muted{color:#51697c}
+.tag{font:600 11px monospace;letter-spacing:2px;color:#05746a;text-transform:uppercase}
+label,.pair,header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+label{font-size:14px;margin-top:10px}output{color:#067368;font-weight:600}
+input{width:100%;margin:7px 0;accent-color:#078073;cursor:pointer}button,select{background:white;color:#153248;border:1px solid #c2d4da;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover{background:#eef5f5}button:disabled{opacity:.5;cursor:default}
+.primary{background:#076d63;color:white;border-color:#076d63}.primary:hover{background:#075d56}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);margin:17px 0}
+.cell{padding:16px}.value{font-weight:650;font-size:clamp(21px,2.3vw,32px);letter-spacing:-1px}
+#panels{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+svg{width:100%;display:block}#plan{background:#122e44;color:#c0dbe7;border-radius:14px;display:flex;align-items:center;padding:12px}
+.pair{padding:7px 0;border-bottom:1px solid #e4ebef;font-size:14px}.pair:last-child{border:0}
+#status{color:#006251;background:#d9eee6;font-weight:600;padding:11px 14px;border-radius:8px}
+#status.bad{color:#883b14;background:#ffe7d2}footer{margin:16px 0;flex-wrap:wrap}
+#detail{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+[hidden]{display:none!important}
+@media(max-width:1000px){#panels,#detail{grid-template-columns:1fr}#cards{grid-template-columns:1fr 1fr}main{padding:15px;gap:15px;grid-template-columns:235px 1fr}}
+@media(max-width:700px){main{display:flex;flex-direction:column}aside{order:2}h1{font-size:26px}.cell{padding:12px}}
+</style>
+<main><aside><header><b>Aircraft inputs</b><button id="reset">Reset</button></header><div id="controls"></div>
+<p class="muted">Rail position increases aft. Payload is fixed at 1 kg.</p></aside>
+<section><header><div><div class="tag">Flight lab / offline preview</div><h1>Cruise explorer</h1></div>
+<select id="speed" aria-label="Cruise speed"><option value="15">15 m/s</option><option value="18" selected>18 m/s</option><option value="21">21 m/s</option></select></header>
+<div id="status" role="status"></div><div id="results"><div id="cards"></div>
+<div id="panels"><div id="plan"></div><article><h2>Trim &amp; energy</h2><div id="trim"></div></article></div>
+<footer><small id="perf">Local model · Ready</small><button id="save" class="primary">Export design ↓</button></footer>
+<div id="detail"><article><h2>Stability per radian</h2><div id="slopes"></div></article><article><h2>Mass estimates</h2><div id="parts"></div></article></div></div>
+<p class="muted">Nominal 90% bands measure model error against AVL across the three speeds. Body effects, separated flow and propulsion uncertainty can exceed these bands. For concept screening only. Use the full explorer for solver checks and design comparisons.</p>
+</section></main>
+<script>
+const bundle=__MODEL__;
+__MATH__
+const get=id=>document.getElementById(id), c=bundle.config;
+let state={...c.example}, saved,rev=0;
+const labels=["Wing area (m²)","Aspect ratio","Taper ratio","Sweep (°)","Tip twist (°)","Dihedral (°)","Horizontal volume","Vertical volume","Tail arm (m)","Battery (kg)","Rail position"];
+Object.entries(c.bounds).forEach(([k,[low,high]],i)=>{
+  const step=[.01,.1,.01,.1,.1,.1,.01,.001,.01,.01,.01][i];
+  get("controls").insertAdjacentHTML("beforeend",'<label for="'+k+'">'+labels[i]+'<output id="'+k+'-v"></output></label><input type="range" id="'+k+'" min="'+low+'" max="'+high+'" step="'+step+'">');
+  get(k).oninput=()=>{state[k]=+get(k).value;render(true)};
+});
+function draw(r){
+  const scale=Math.min(580/r.span,335/(state.arm+.65)),Y=x=>40+scale*(x+.42);
+  function wing(s,b,t,sweep,ac,color){
+    const root=2*s/b/(1+t),h=b/2,dx=Math.tan(sweep*Math.PI/180),base=ac-h*(1+2*t)/(3*(1+t))*dx;
+    const p=(y,x)=>(320+scale*y)+","+Y(x);
+    return [-1,1].map(sign=>'<polygon fill="'+color+'" stroke="#ecfffe" points="'+[p(0,base-root/4),p(h*sign,base+h*dx-t*root/4),p(h*sign,base+h*dx+.75*t*root),p(0,base+.75*root)].join(" ")+'"/>').join("");
+  }
+  const sh=state.vh*state.area*r.mac/state.arm,end=Y(state.arm+.23),radius=scale*.08;
+  get("plan").innerHTML=`<svg viewBox="0 0 640 410" role="img" aria-label="Planform"><defs><pattern id="lines" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#93bbd0" stroke-opacity=".16" fill="none"/></pattern></defs><rect width="640" height="410" fill="url(#lines)"/><g font-family="system-ui" font-size="16" fill="#dcebf3">
+  <text x="16" y="22">Top view</text><text x="624" y="22" text-anchor="end">${r.span.toFixed(3)} m span</text>
+  ${wing(state.area,r.span,state.taper,state.sweep,0,"#90b4ca")}${wing(sh,Math.sqrt(4*sh),.7,4,state.arm,"#65c4ba")}
+  <path d="M320 40 C${320-radius*2} 42 ${320-radius*.4} ${end*.7} 320 ${end} C${320+radius*.4} ${end*.7} ${320+radius*2} 42 320 40" fill="#e5f4fb"/>
+  <rect x="312" y="${Y(r.pack)-14}" width="16" height="28" rx="3" fill="#008271"/>
+  <path d="M217 ${Y(r.cg)} h206" stroke="#ec7537" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="320" cy="${Y(r.cg)}" r="6" fill="#ffac71" stroke="#112c42" stroke-width="2"/>
+  <text x="16" y="397" fill="#ffba84">● CG ${(100*(.25+r.cg/r.mac)).toFixed(1)}% MAC</text>
+  <text x="624" y="397" text-anchor="end" fill="#72dacc">■ Battery ${Math.round(state.station*100)}% rail</text></g></svg>`;
+}
+const pairs=items=>items.map(([label,value])=>'<div class="pair"><span>'+label+'</span><b>'+value+'</b></div>').join("");
+const samples=[];
+function render(measure){
+  const start=performance.now(),key=++rev;
+  for(const [k,value] of Object.entries(state)){get(k).value=value;get(k+"-v").value=value.toFixed(k==="vv"?3:2)}
+  const speed=+get("speed").value;
+  let r;
+  try { r=evaluateDesign(state,speed,bundle); }
+  catch(e){get("results").hidden=true;get("status").className="bad";get("status").textContent=e.message+" · Prediction withheld";return;}
+  get("results").hidden=false;
+  get("status").className=r.feasible?"":"bad";
+  get("status").textContent=r.feasible?"Predicted · Passes preliminary screen":"Infeasible · "+r.errors.join(" · ");
+  get("cards").innerHTML=[["range_km","Range (km)",1],["ld","Trimmed L/D",2],["mass","Mass (kg)",3],["sm","Margin (MAC)",3]].map(([k,title,n])=>`<div class="cell"><small>${title}</small><div class="value">${r[k].toFixed(n)}</div><small>${k==="mass"?r.weight.toFixed(2)+" N":"± "+bundle.radii[k].toFixed(n+1)}</small></div>`).join("");
+  draw(r);
+  get("trim").innerHTML=pairs([["Angle of attack",r.alpha.toFixed(2)+"°"],["Elevator",r.elevator.toFixed(2)+"°"],["Travel left",(15-Math.abs(r.elevator)).toFixed(1)+"°"],["Required CL",r.cl.toFixed(3)],["Drag coefficient",r.cd.toFixed(4)],["Electrical power",r.power.toFixed(1)+" W"],["Cruise energy",(140*state.battery).toFixed(1)+" Wh"],["Endurance",(r.range_km/3.6/speed).toFixed(2)+" h"]]);
+  get("slopes").innerHTML=pairs([["cl_a","Lift / α"],["cm_a","Pitch / α"],["roll_b","Roll / β"],["cn_b","Yaw / β"]].map(([k,label])=>[label,r[k].toFixed(4)+" ± "+bundle.radii[k].toFixed(4)+(Math.abs(r[k])<=bundle.radii[k]+(bundle.noise[k]||0)?" ?":"")]));
+  get("parts").innerHTML=pairs(Object.entries(r.parts).map(([k,[m]])=>[k,m.toFixed(3)+" kg"]));
+  saved={design:{...state},speed,template:c.template,solver:c.solver,model_sha256:bundle.sha256,prediction:r};
+  if(measure)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(rev!==key)return;
+    samples.push(performance.now()-start);
+    const sorted=[...samples].sort((a,b)=>a-b);
+    get("perf").textContent="Input to display · "+samples.length+" edits · p95 "+sorted[Math.ceil(.95*sorted.length)-1].toFixed(1)+" ms · last "+samples.at(-1).toFixed(1)+" ms";
+  }));
+}
+get("reset").onclick=()=>{state={...c.example};get("speed").value=18;render(false)};
+get("speed").onchange=()=>render(true);
+get("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:"application/json"}));a.download="concept.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+render(false);
+</script></html>

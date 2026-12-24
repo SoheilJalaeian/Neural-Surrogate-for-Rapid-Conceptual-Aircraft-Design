@@ -1,0 +1,22 @@
+{
+  "protocol": "wing-delta-1",
+  "airfoil": "NACA 2412",
+  "panels": [
+    160,
+    200,
+    240,
+    280
+  ],
+  "pairs": 2808,
+  "cases": 156,
+  "source_manifest": "0a8360bc694970cf24544bc4a14b6b57bd0825550fb1aa0ad16fde7c99799d20",
+  "xfoil_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "strips_sha256": "da73494bc72735b936149efe671bea0561ad6a3789bd4f1cd275332626bb63db",
+  "code": {
+    "benchmark.py": "41c86e078cb2d34a29a4da1200ab3d45ee3b432787fc171c27d7a0d45dfdad1d",
+    "xfoil.py": "98077b6810acb2596fe0a5aa5c770ba187d4a1f57ff7b2b548fcd32e31292f61",
+    "refine.py": "c98bb1a3d73504558c93d35ef1849ce2dee8553c3d83bce20855134ac3db1803"
+  },
+  "parent_sha256": "be15fb0a6cb4091ca533f26decabce790af1c31198e745ce02bbe16fa7b7eadd",
+  "panels_sha256": "38ae5715c8c883c4917ddd5659a63d8e07885e50fb1923fd0516bd34c7cd988b"
+}

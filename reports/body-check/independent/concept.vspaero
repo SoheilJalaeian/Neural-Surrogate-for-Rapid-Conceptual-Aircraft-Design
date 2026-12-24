@@ -1,0 +1,46 @@
+Sref = 0.62 
+Cref = 0.26519149933234698 
+Bref = 2.3622023622035435 
+X_cg = 0.026100064946351767 
+Y_cg = 0 
+Z_cg = 0 
+Mach = 0.05289450484866294 
+AoA = 0.6348457667609044
+Beta = 0
+ReCref = 326783.98123830621 
+Vinf = 18 
+Rho = 1.2250000000000001 
+StallModel = 0 
+Clo2D = 0 
+CLMax2D = 1 
+Symmetry = 0 
+FreezeMultiPoleAtIteration = 10000 
+FreezeWakeAtIteration = 10000 
+FreezeWakeRootVortices = 0 
+ImplicitWake = 0 
+ImplicitWakeStartIteration = 0 
+FarDist = -1 
+NumWakeNodes = 8 
+WakeIters = 5 
+WakeRelax = 1 
+ForwardGMRESConvergenceFactor = 1 
+AdjointGMRESConvergenceFactor = 1 
+NonLinearConvergenceFactor = 1 
+CoreSizeFactor = 1 
+FarAway = 5 
+UpdateMatrixPreconditioner = 0 
+UseWakeNodeMatrixPreconditioner = 0 
+Write2DFEMFile = 0 
+WriteTecplotFile = 0 
+NumberOfControlGroups = 1 
+tail_Elevator
+tail_Surf0_Elevator,tail_Surf1_Elevator
+1, -1
+2.6957099903668174
+NumberofSurveyPoints = 0 
+QuadTreeBufferLevels = 0 
+NumberOfQuadTrees = 1 
+1 2 0 
+NumberOfInlets = 0 
+NumberOfNozzles = 0 
+VSP_StabilityType = 0 

@@ -1,0 +1,7 @@
+{
+  "browser": "Brave on Windows 11, local, 1536x960",
+  "sample_note": "Four manual slider edits in each view. Two animation frames after a planform change in Streamlit or input in the offline view. No startup or reference solve included.",
+  "streamlit_ms": [156.0, 138.0, 146.3, 145.2],
+  "offline_ms": [29.1, 28.1, 29.4, 29.4],
+  "goal_ms": 100
+}

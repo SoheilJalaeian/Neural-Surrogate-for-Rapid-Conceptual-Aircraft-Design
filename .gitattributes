@@ -1,0 +1,10 @@
+# Preserve the exact bytes used in the model, data and solver checksums.
+* -text
+*.parquet binary
+*.joblib binary
+*.png binary
+data/artifacts/** linguist-generated=true
+experiments/viscous/results/** linguist-generated=true
+release/manifest.json linguist-generated=true
+study/** linguist-generated=true
+"Instant preview.html" linguist-generated=true

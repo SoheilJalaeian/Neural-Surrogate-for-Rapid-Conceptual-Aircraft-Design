@@ -1,0 +1,28 @@
+...Comp Geom...
+4 Num Comps
+6 Total Num Meshes
+2592 Total Num Tris
+
+Theo_Area   Wet_Area   Theo_Vol    Wet_Vol  Name
+    0.821      0.720      0.009      0.008  wing           
+    0.049      0.048      0.000      0.000  tail           
+    0.049      0.048      0.000      0.000  tail           
+    0.042      0.029      0.000      0.000  fin            
+    0.519      0.498      0.016      0.015  body           
+-------------------------------------------------
+    1.479      1.343      0.025      0.024  Totals         
+
+Tag_Theo_Area   Tag_Wet_Area    Tag_Name
+        0.410          0.360    wing_S_Surf0   
+        0.410          0.360    wing_S_Surf1   
+        0.035          0.034    tail_S_Surf0   
+        0.035          0.034    tail_S_Surf1   
+        0.042          0.029    fin_S_Surf0    
+        0.519          0.498    body_S_Surf0   
+        0.014          0.014    tail_S_Surf0,Elevator
+        0.014          0.014    tail_S_Surf1,Elevator
+
+ SS_Theo_Area    SS_Wet_Area    SS_Name
+        0.028          0.028    tail,Elevator  
+WARNING: 1 open meshes merged
+     Merged: wing

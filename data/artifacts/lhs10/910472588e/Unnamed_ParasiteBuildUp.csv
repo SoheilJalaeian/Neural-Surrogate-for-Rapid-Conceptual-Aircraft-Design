@@ -1,0 +1,22 @@
+PARASITE DRAG BUILD UP DATA 
+
+Mach, Altitude (ft), Vinf (m/s), S_ref (m^2)
+0.061710, 0.000000, 21.000000, 0.402554 
+
+Temp (F), Pressure (lbf/ft^2), Density (slug/ft^3) 
+-12.323200, 972.493806, 0.001266 
+
+Lam Cf Eqn, Turb Cf Eqn 
+Laminar Blasius, Compressible Schlichting 
+
+Component Name,S_wet (m^2),L_ref (m),t/c or d/l,FF,FF Eqn Type,Re,% Lam,Cf,Q (Interference Factor),f (m^2),Cd,% Total 
+wing,0.750475, 0.230375, 0.120520,1.253700, Hoerner,331195.182257, 0.000000,0.005544, 1.000000,0.005216, 0.012957, 61.780257 
+tail,0.097616, 0.111077, 0.120034,1.252525, Hoerner,159688.385738, 0.000000,0.006457, 1.000000,0.000789, 0.001961, 9.350906 
+fin,0.035503, 0.121817, 0.120034,1.252525, Hoerner,175128.063931, 0.000000,0.006330, 1.000000,0.000281, 0.000699, 3.334231 
+body,0.525890, 1.506503, 9.924187,1.055140, Hoerner Streamlined Body,2165797.491467, 0.000000,0.003885, 1.000000,0.002156, 0.005355, 25.534606 
+
+Excrescences, Type, Input
+
+ , , , , , , , , , Geometry Sub-Total:, 0.008443, 0.020972, 100.000000 
+ , , , , , , , , , Excrescence Sub-Total:, 0.000000, 0.000000, 0.000000 
+ , , , , , , , , , Totals:, 0.008443, 0.020972, 100.000000 

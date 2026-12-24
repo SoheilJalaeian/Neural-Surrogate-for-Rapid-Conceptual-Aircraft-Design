@@ -1,0 +1,32 @@
+<div id="lab-timing">Move a slider to measure release to updated planform.</div>
+<script>
+(() => {
+  // Opt-in local diagnostic. Nothing is transmitted or persisted.
+  const output = () => document.getElementById('lab-timing');
+  if (window.labPaint) { window.labPaint.display(); return; }
+  const plan = () => document.querySelector('.board')?.dataset.case;
+  const stats = window.labPaint = {times: [], start: null};
+  stats.display = () => {
+    const a = [...stats.times].sort((x,y) => x-y);
+    if (a.length && output()) output().textContent =
+      'Slider to planform · ' + a.length + ' edits · p95 ' + a[Math.ceil(.95*a.length)-1].toFixed(1) + ' ms · ' +
+      stats.times.map(t => t.toFixed(1)).join(' / ');
+  };
+  function start(e) {
+    if (!output() || !e.target.closest('[data-testid="stSlider"]')) return;
+    stats.start = performance.now();
+    stats.old = plan();
+  }
+  document.addEventListener('pointerup',start,true);
+  document.addEventListener('keydown',e => {if(e.key.startsWith('Arrow')) start(e);},true);
+  new MutationObserver(() => {
+    if (stats.start==null || !plan() || plan()===stats.old) return;
+    const t=stats.start;
+    stats.start=null;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      stats.times.push(performance.now()-t);
+      stats.display();
+    }));
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-case']});
+})();
+</script>

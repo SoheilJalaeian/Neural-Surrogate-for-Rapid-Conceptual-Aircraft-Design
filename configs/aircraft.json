@@ -1,0 +1,13 @@
+{
+ "template":"aft-tail-1", "solver":"AVL-3.52-thin-v1", "seed":47219,
+ "bounds":{"area":[0.4,0.9],"ar":[6,12],"taper":[0.45,1],"sweep":[0,12],"twist":[-4,0],"dihedral":[0,7],"vh":[0.35,0.75],"vv":[0.025,0.060],"arm":[0.70,1.10],"battery":[0.8,1.8],"station":[0,1]},
+ "example":{"area":0.62,"ar":9,"taper":0.70,"sweep":5,"twist":-2,"dihedral":4,"vh":0.55,"vv":0.04,"arm":0.90,"battery":1.2,"station":0.30},
+ "speeds":[15,18,21],"rho":1.225,"mu":0.000017894,"sound":340.3,"g":9.80665,
+ "wh_kg":200,"reserve":0.2,"noncruise":0.1,"efficiency":0.70,"aux_w":12,"limit_w":300,
+ "fixed_kg_m":{"payload":[1,0.06],"motor":[0.48,-0.33],"avionics":[0.22,-0.05]},
+ "rail":[-0.11,0.27],"nose":-0.42,"diameter":0.16,"elevator_hinge":0.70,
+ "alpha_deg":[-4,8],"elevator_deg":15,"step_deg":0.5,
+ "meshes":{"coarse":[3,10,5],"medium":[5,18,9],"fine":[7,26,13]},
+ "assumptions":"Rigid symmetric electric monoplane, NACA 2412 +2 deg root, NACA 0012 tails. Still air level cruise, thrust through CG, no propwash, no body forces in AVL. Positive body moments right wing down, nose up, nose right. Positive beta rightward velocity. Stations aft from wing MAC quarter chord.",
+ "splits":{"train":3500,"validation":500,"calibration":500,"test":500,"challenge":200}
+}
