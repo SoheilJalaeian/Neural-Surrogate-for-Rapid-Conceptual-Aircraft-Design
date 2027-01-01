@@ -6,6 +6,14 @@ import pytest
 from src import model_io, models, portable
 
 
+def test_pillow_pin_is_visible_to_dependency_scanning():
+    pins = []
+    for name in ("requirements.txt", "requirements.lock"):
+        lines = (models.ROOT / name).read_text().splitlines()
+        pins.append([line.lower() for line in lines if line.lower().startswith("pillow==")])
+    assert len(pins[0]) == 1 and pins[0] == pins[1]
+
+
 def test_release_pin(monkeypatch):
     monkeypatch.delenv("FLIGHT_LAB_MODEL_SHA256", raising=False)
     manifest = json.loads((models.ROOT / "release/manifest.json").read_text())
