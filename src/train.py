@@ -3,7 +3,7 @@
 import time, json
 import numpy as np
 import pandas as pd
-import joblib
+from .model_io import load_verified, save_trained
 from scipy.spatial import cKDTree
 from sklearn.linear_model import Ridge, LogisticRegression
 from sklearn.gaussian_process import GaussianProcessRegressor
@@ -205,6 +205,7 @@ def candidates(train, val, small=False):
 def main():
     train, val = split("train"), split("validation")
     scores = []
+    candidate_hashes = {}
     examples = val[KEYS].to_dict("records")
     for n in [250, 500, 1000, 3500]:
         subset = train[train.design_id.isin(train.design_id.unique()[:n])]
@@ -237,7 +238,7 @@ def main():
             scores.append(scoreset)
             pd.DataFrame(scores).to_csv(REPORTS / "validation.csv", index=False)
             if n == 3500:
-                joblib.dump(bundle, MODELS / (kind + ".joblib"), compress=3)
+                candidate_hashes[kind] = save_trained(bundle, MODELS / (kind + ".joblib"))
     full = [s for s in scores if s["groups"] == 3500]
     # Select the fastest qualifying family, use first predeclared seed.
     choices = [
@@ -249,21 +250,21 @@ def main():
     if not choices:
         raise RuntimeError("No qualifying candidate. Review validation errors.")
     selected = min(choices, key=lambda s: s["p95_ms"])["model"]
-    bundle = joblib.load(MODELS / (selected + ".joblib"))
+    bundle, _ = load_verified(MODELS / (selected + ".joblib"), candidate_hashes[selected])
     radii, n = calibrate(Predictor(bundle), split("calibration"))
     bundle["radii"] = radii
-    joblib.dump(bundle, MODELS / "selected.joblib", compress=3)
+    sha = save_trained(bundle, MODELS / "selected.joblib")
     metadata = dict(
         selected=selected,
         calibration_groups=n,
         radii=radii,
         distance_cutoff=bundle["cutoff"],
         config=CFG,
-        sha256=digest(MODELS / "selected.joblib"),
+        sha256=sha,
         dataset=digest(DATA / "manifest.json"),
     )
     (MODELS / "model.json").write_text(json.dumps(metadata, indent=2))
-    print("Selected", selected)
+    print("Selected", selected, "SHA-256:", sha)
 
 
 if __name__ == "__main__":

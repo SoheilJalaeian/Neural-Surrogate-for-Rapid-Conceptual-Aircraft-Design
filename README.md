@@ -93,7 +93,11 @@ $py = ".\.clean\Scripts\python.exe"
 
 ### Python API
 
-Run with `.clean` from the project root. Load only trusted joblib files.
+Run with `.clean` from the project root. Load only trusted joblib files. Prediction and preview generation verify the exact
+bytes against the v1.1.0 model digest before loading. After retraining, use the
+digest printed by your trusted training process in the same shell as shown below.
+Never use a digest supplied alongside an untrusted model. Clear the override with
+`Remove-Item Env:FLIGHT_LAB_MODEL_SHA256` when returning to the released model.
 
 ```python
 from src.geometry import EXAMPLE
@@ -123,6 +127,8 @@ $py = ".\.clean\Scripts\python.exe"
 .\.vspenv\Scripts\python.exe -m src.crosscheck
 .\.vspenv\Scripts\python.exe -m src.vsp_test
 & $py -m src.train
+# For your own trusted build, copy the digest printed by this training process.
+$env:FLIGHT_LAB_MODEL_SHA256 = Read-Host "Trusted training SHA-256"
 & $py -m src.optimization
 & $py -m src.sections
 ```

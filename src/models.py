@@ -17,6 +17,7 @@ from .geometry import (
     challenge,
 )
 from .analysis import SLOPES
+from .model_io import load_selected
 
 TARGETS = ["alpha", "elevator", "cd", *SLOPES]
 REPORT = TARGETS + ["ld", "power", "range_km", "sm"]
@@ -111,9 +112,7 @@ def convert(d, r, y, accepted, probs, radii):
 class Predictor:
     def __init__(self, bundle=None):
         if bundle is None:
-            import joblib
-
-            bundle = joblib.load(MODELS / "selected.joblib")
+            bundle, _ = load_selected(MODELS)
         self.b = bundle
         if bundle["config"] != CFG:
             raise ValueError("Model/template mismatch. Retrain for changed inputs.")
